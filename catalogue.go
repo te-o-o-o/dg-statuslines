@@ -110,7 +110,7 @@ func (m model) catItems() []catLine {
 
 // catRoom: list lines shown at once in the window.
 func (m model) catRoom() int {
-	return max(3, m.height()-10)
+	return max(3, m.h-10)
 }
 
 // catBox draws the window, and returns it with its column on screen.
@@ -146,9 +146,9 @@ func (m model) catBox() (box string, x int) {
 		}
 	}
 	body = append(body, "", hints("↑↓", "move", "space", "add or remove", "esc", "close"))
-	w := min(84, m.width()-2)
+	w := min(84, m.w-2)
 	box = titledBox(fmt.Sprintf("Widgets · %d of %d in the list", n, len(widgets)), strings.Join(body, "\n"), w)
-	return box, (m.width() - w) / 2
+	return box, (m.w - w) / 2
 }
 
 // catAt: the index of the list line on screen line y, -1 if none (n lines listed).

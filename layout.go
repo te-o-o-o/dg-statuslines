@@ -25,7 +25,7 @@ const gapChipW = 27
 // cardW: card width, shrunk so the grid and its buttons fit in the terminal.
 func (m model) cardW() int {
 	n := len(m.cfg.Rows[0])
-	return min(17, max(10, (m.width()-2-4-(n-1)*3-gapChipW)/n))
+	return min(17, max(10, (m.w-2-4-(n-1)*3-gapChipW)/n))
 }
 
 func (m model) layoutTab() string {
@@ -173,7 +173,7 @@ func (m model) widgetsView() string {
 	}
 	// Pack the groups: each one goes on the first line with room left (first fit), so
 	// small groups share a line instead of taking one each.
-	room := m.width() - 4
+	room := m.w - 4
 	var lines [][]string
 	var used []int
 	for _, g := range groups {
@@ -355,7 +355,7 @@ func (m model) settingsView() string {
 
 // titled extends a block title with a gray rule up to the right edge.
 func (m model) titled(title string) string {
-	rule := m.width() - 6 - ansi.StringWidth(title) // indent of 2, right margin of 2, spaces
+	rule := m.w - 6 - ansi.StringWidth(title) // indent of 2, right margin of 2, spaces
 	if rule < 2 {
 		return title
 	}

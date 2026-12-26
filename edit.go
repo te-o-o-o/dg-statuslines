@@ -1,6 +1,7 @@
 package main
 
 import (
+	"cmp"
 	"encoding/json"
 	"fmt"
 	"math/rand/v2"
@@ -130,7 +131,7 @@ func edit() error {
 	darkTerminal = lipgloss.HasDarkBackground()
 	applyUI(cfg.UI)
 	zone.NewGlobal()
-	_, err = tea.NewProgram(model{cfg: cfg, saved: saved, sample: sample, branch: branch}, tea.WithAltScreen(), tea.WithMouseAllMotion()).Run()
+	_, err = tea.NewProgram(model{w: 80, h: 24, cfg: cfg, saved: saved, sample: sample, branch: branch}, tea.WithAltScreen(), tea.WithMouseAllMotion()).Run()
 	return err
 }
 
@@ -174,7 +175,7 @@ func (m model) hit(msg tea.MouseMsg) string {
 func (m model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	switch msg := msg.(type) {
 	case tea.WindowSizeMsg:
-		m.w, m.h = msg.Width, msg.Height
+		m.w, m.h = cmp.Or(msg.Width, 80), cmp.Or(msg.Height, 24) // some ptys report 0×0
 	case toastDone:
 		if int(msg) == m.toastN {
 			m.toast = ""
@@ -539,22 +540,6 @@ func (m model) allGaps() bool {
 	return len(m.cfg.Rows) > 1
 }
 
-// width: usable width, 80 until the terminal reports its size.
-func (m model) width() int {
-	if m.w == 0 {
-		return 80
-	}
-	return m.w
-}
-
-// height: terminal height, 24 until the terminal reports its size.
-func (m model) height() int {
-	if m.h == 0 {
-		return 24
-	}
-	return m.h
-}
-
 // titledBox draws a gray box of width w with a title in the top edge.
 func titledBox(name, content string, w int) string {
 	edge := lipgloss.NewStyle().Foreground(edgeColor)
@@ -586,7 +571,7 @@ func (m model) header() string {
 			right = faint.Render("✓ saved")
 		}
 	}
-	gap := max(1, m.width()-ansi.StringWidth(left)-ansi.StringWidth(right)-1)
+	gap := max(1, m.w-ansi.StringWidth(left)-ansi.StringWidth(right)-1)
 	return left + strings.Repeat(" ", gap) + right
 }
 
@@ -604,7 +589,7 @@ func (m model) previewBox() string {
 	if preview == "" {
 		preview = faint.Render("Drag a widget onto the grid to get started.")
 	}
-	return titledBox("Preview", preview, m.width()-2)
+	return titledBox("Preview", preview, m.w-2)
 }
 
 // hints renders a help line "key action · key action".
@@ -655,7 +640,7 @@ func (m model) bodyLines() []string {
 
 // bodyRoom: lines available for the content, between the preview and the help.
 func (m model) bodyRoom() int {
-	return max(3, m.height()-3-lipgloss.Height(m.previewBox())-1)
+	return max(3, m.h-3-lipgloss.Height(m.previewBox())-1)
 }
 
 func (m *model) scrollBy(d int) {
@@ -663,7 +648,7 @@ func (m *model) scrollBy(d int) {
 }
 
 func (m model) View() string {
-	if m.w > 0 && (m.w < minW || m.h < minH) {
+	if m.w < minW || m.h < minH {
 		return fmt.Sprintf("\n  Terminal too small: %d×%d minimum (currently %d×%d).\n  Enlarge the window, or press %s to quit.",
 			minW, minH, m.w, m.h, keyStyle.Render("q"))
 	}
@@ -686,7 +671,7 @@ func (m model) View() string {
 	view := zone.Scan(top + "\n" + strings.Join(shown, "\n") + "\n" + help)
 	lines := strings.Split(view, "\n")
 	for i, l := range lines {
-		lines[i] = ansi.Truncate(l, m.width(), "")
+		lines[i] = ansi.Truncate(l, m.w, "")
 	}
 	view = strings.Join(lines, "\n")
 

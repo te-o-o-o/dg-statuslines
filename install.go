@@ -258,7 +258,7 @@ func (m model) installTab() string {
 			line = okStyle.Render("✓ ") + name + "  " + btn + "  " + faint.Render("dgsl is the status line")
 		default:
 			btn := mark(fmt.Sprintf("btn:install:%d", i), button.Background(accent).Foreground(onAccent).Bold(true).Render("Install"))
-			now := ansi.Truncate(p.oldCmd, max(10, m.width()-dirW-40), "…")
+			now := ansi.Truncate(p.oldCmd, max(10, m.w-dirW-40), "…")
 			line = warnStyle.Render("○ ") + name + "  " + btn + "  " + faint.Render("now: "+now)
 		}
 		lines = append(lines, line)
