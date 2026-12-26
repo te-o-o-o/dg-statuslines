@@ -4,8 +4,8 @@ package main
 // cell (or row), grouped in sections. Every choice is visible.
 
 import (
+	"cmp"
 	"fmt"
-	"slices"
 	"strings"
 
 	"github.com/charmbracelet/lipgloss"
@@ -251,12 +251,8 @@ func chips(opts ...opt) string {
 func (m model) settingsView() string {
 	if p := m.selSep; p != nil {
 		cur := m.cfg.Rows[p.r][p.c].Sep
-		inherited := m.cfg.Sep
-		if inherited == "" {
-			inherited = "│"
-		}
 		var o []opt
-		o = append(o, opt{"cellsep:", "inherit " + inherited, cur == ""})
+		o = append(o, opt{"cellsep:", "inherit " + cmp.Or(m.cfg.Sep, "│"), cur == ""})
 		for _, sp := range separators {
 			o = append(o, opt{"cellsep:" + sp, sp, cur == sp})
 		}
@@ -306,7 +302,7 @@ func (m model) settingsView() string {
 			if b.ID == "text" {
 				sample = "42%"
 			}
-			row = append(row, toggle("opt:bar:"+b.ID, sample+" "+b.Label, barLabel(c.Bar) == b.Label))
+			row = append(row, toggle("opt:bar:"+b.ID, sample+" "+b.Label, cmp.Or(c.Bar, "blocks") == b.ID))
 			if len(row) == 5 || i == len(barStyles)-1 {
 				rows = append(rows, strings.Join(row, " "))
 				row = nil
@@ -314,10 +310,7 @@ func (m model) settingsView() string {
 		}
 		body = append(body, strings.Join(rows, "\n\n"))
 	case "Display":
-		w := c.Width
-		if w == 0 {
-			w = 10
-		}
+		w := cmp.Or(c.Width, 10)
 		var caps []opt
 		for _, cp := range capStyles {
 			name := cp.Left + " " + cp.Right
@@ -367,14 +360,4 @@ func (m model) titled(title string) string {
 		return title
 	}
 	return title + " " + lipgloss.NewStyle().Foreground(ruleColor).Render(strings.Repeat("─", rule))
-}
-
-func barLabel(id string) string {
-	if id == "" {
-		id = "blocks"
-	}
-	if i := slices.IndexFunc(barStyles, func(b barStyle) bool { return b.ID == id }); i >= 0 {
-		return barStyles[i].Label
-	}
-	return id
 }

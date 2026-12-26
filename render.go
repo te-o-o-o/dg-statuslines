@@ -1,6 +1,7 @@
 package main
 
 import (
+	"cmp"
 	"context"
 	"encoding/json"
 	"fmt"
@@ -110,10 +111,7 @@ func alignIn(v string, w int, align string) string {
 
 // spacerWidth: width reserved by a Spacer widget (Width, 4 by default).
 func spacerWidth(c Cell) int {
-	if c.Width == 0 {
-		return 4
-	}
-	return c.Width
+	return cmp.Or(c.Width, 4)
 }
 
 // tilde shortens a path under the home directory to ~/….
@@ -212,10 +210,7 @@ type session struct {
 }
 
 func (s session) dir() string {
-	if s.Workspace.CurrentDir != "" {
-		return s.Workspace.CurrentDir
-	}
-	return s.Cwd
+	return cmp.Or(s.Workspace.CurrentDir, s.Cwd)
 }
 
 func gitBranch(dir string) string {
@@ -324,10 +319,7 @@ func gauge(c Cell, used *float64, label string) string {
 	if c.Mode == "left" {
 		p = 100 - u
 	}
-	w := c.Width
-	if w == 0 {
-		w = 10
-	}
+	w := cmp.Or(c.Width, 10)
 	col := colorSpec(c.Color)
 	if s, ok := schemes[c.Color]; ok {
 		col = s[0]
@@ -530,11 +522,7 @@ func cellValue(c Cell, s session) string {
 			return paint(r.Owner+"/"+r.Name, col)
 		}
 	case "worktree":
-		wt := s.Workspace.GitWorktree
-		if wt == "" {
-			wt = s.Worktree.Name
-		}
-		if wt != "" {
+		if wt := cmp.Or(s.Workspace.GitWorktree, s.Worktree.Name); wt != "" {
 			return dim("wt") + " " + paint(wt, col)
 		}
 	case "added":
@@ -709,13 +697,7 @@ func frame(lines []string, cfg Config) []string {
 	for _, l := range lines {
 		w = max(w, ansi.StringWidth(l))
 	}
-	bottom, right := b.B, b.R
-	if bottom == "" {
-		bottom = b.H
-	}
-	if right == "" {
-		right = b.V
-	}
+	bottom, right := cmp.Or(b.B, b.H), cmp.Or(b.R, b.V)
 	out := []string{edge(b.TL + strings.Repeat(b.H, w+2) + b.TR)}
 	for _, l := range lines {
 		if l == "\u200b" {
