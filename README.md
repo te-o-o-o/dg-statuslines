@@ -125,7 +125,7 @@ a missing config gives an empty line, not an error.
 | System | Status |
 |---|---|
 | Linux, WSL in Windows Terminal | in daily use |
-| macOS | built, not tested |
+| macOS | in use |
 | Windows, outside WSL | built, not tested |
 
 The 5h and 7d limits only exist for Claude Pro and Max accounts, after the first answer
