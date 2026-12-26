@@ -16,6 +16,15 @@
   <a href="#license">License</a>
 </p>
 
+<p align="center">
+  <img src="docs/demo.gif" width="840" alt="The builder: widgets dragged onto the grid while the preview updates, then the dev++ and Dashboard presets, then random layouts">
+</p>
+
+<p align="center">
+  <img src="docs/gallery.png" width="700" alt="Six status lines made from the presets: dev++, Dashboard, Quota watch, Compact, Developer and Minimal"><br>
+  <sub>Six of the seven presets, with sample data</sub>
+</p>
+
 One binary, two commands: `dgsl edit` opens the builder, and `dgsl render` is what
 Claude Code runs to draw the status line. No bash script to generate, no `jq`.
 
