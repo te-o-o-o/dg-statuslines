@@ -34,14 +34,6 @@ func randomConfig(r *rand.Rand) Config {
 			}
 		}
 	}
-	take := func() (Cell, bool) {
-		if len(others) == 0 {
-			return Cell{}, false
-		}
-		w := others[0]
-		others = others[1:]
-		return Cell{Widget: w}, true
-	}
 
 	// Gauges share one bar style, width, mode and caps.
 	var gauges []Cell
@@ -73,12 +65,9 @@ func randomConfig(r *rand.Rand) Config {
 				row, resets = append(row, resets...), nil
 			}
 		}
-		for size := 3 + r.IntN(3); len(row) < size; {
-			c, ok := take()
-			if !ok {
-				break
-			}
-			row = append(row, c)
+		for size := 3 + r.IntN(3); len(row) < size && len(others) > 0; {
+			row = append(row, Cell{Widget: others[0]})
+			others = others[1:]
 		}
 		if len(row) > 0 {
 			rows = append(rows, row)
